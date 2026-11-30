@@ -1,3 +1,5 @@
+// REACT for capturing A/B Comparison of Captions. 
+
 import { useEffect, useMemo, useState } from 'react';
 
 const AGE_OPTIONS = ['17 and younger', '18 - 24', '25 - 49', '50 - 64', '65 and older'];
