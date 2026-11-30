@@ -275,7 +275,7 @@ function DemographicsScreen({ demographics, onChange, onSubmit }) {
   return (
     <ScreenShell
       eyebrow="Participant profile"
-      title="Demographics Form"
+      title="Demographics Form for Acoustic Caption Crowdsourcing Study"
       description="Select your age range and your experience in audio-related work. Participants aged 17 and younger cannot proceed."
       footer={
         <button className="primary-button" type="button" onClick={onSubmit} disabled={!canContinue}>
@@ -715,7 +715,7 @@ export default function App() {
           prolific_id: prolificContext.prolific_id 
         });
 
-        setPhase('intro');
+        setPhase('demographics');
       } catch (error) {
         const errorMsg = error instanceof Error ? error.message : 'Failed to load stimuli.';
         setStatusMessage(errorMsg);
