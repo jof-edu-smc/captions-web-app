@@ -5,7 +5,7 @@ import sys
 import random
 import time
 import pprint
-from google.cloud import storage
+from google.cloud import storage # type: ignore
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timezone, timedelta
@@ -76,7 +76,7 @@ def _load_stimuli(session_id: str) -> list[StimulusRow]:
     try:
         import gspread # type: ignore
         import google.auth # type: ignore
-        
+        print(f"Loading stimuli from Google Sheets with ID: {spreadsheet_id} for session: {session_id}")
         scopes = ["https://www.googleapis.com/auth/spreadsheets"]
         credentials, _ = google.auth.default(scopes=scopes)
         client = gspread.authorize(credentials)
@@ -85,7 +85,8 @@ def _load_stimuli(session_id: str) -> list[StimulusRow]:
         # 1. Fetch both relational tables
         audio_records = spreadsheet.worksheet("audio_stimuli").get_all_records()
         caption_records = spreadsheet.worksheet("captions_table").get_all_records()
-
+        print(f"Retrieved {len(audio_records)} audio records and {len(caption_records)} caption records.")
+        
         # 2. Group captions by their foreign key (audio_id)
         captions_by_rir = {}
         for cap in caption_records:
@@ -101,13 +102,11 @@ def _load_stimuli(session_id: str) -> list[StimulusRow]:
         
         rows = []
         # 3. Construct the flat StimulusRow objects for the frontend
+        print(f"Mapping audio records to StimulusRow objects for session: {session_id}")
         for rir in audio_records:
             rir_id = str(rir.get("rir_id", "")).strip()
-            
-            # print(f"Processing RIR record with ID: {rir_id}")
             if not rir_id:
                 continue
-            
             
             # Fetch all captions linked to this audio file
             linked_captions = captions_by_rir.get(rir_id, [])
@@ -131,6 +130,7 @@ def _load_stimuli(session_id: str) -> list[StimulusRow]:
             rows.append(row)
         if not rows:
             raise ValueError("No valid stimuli rows mapped from database.")
+        print(f"Created {len(rows)} StimulusRow objects.")
         return rows
         
     except Exception as e:
@@ -249,33 +249,33 @@ def _build_trial_payload(phase: str, row: StimulusRow, trial_index: int, rng: ra
 
     return payload
 
-def _get_pdf_urls() -> str:
-    """Finds the PIS PDF in the GCP bucket and returns a presigned URL."""
-    try:
-        gcp_project = os.getenv("GCP_PROJECT_ID")
-        storage_client = storage.Client(project=gcp_project)
-        bucket = storage_client.bucket("stimuli")
+# def _get_pdf_urls() -> str:
+#     """Finds the PIS PDF in the GCP bucket and returns a presigned URL."""
+#     try:
+#         gcp_project = os.getenv("GCP_PROJECT_ID")
+#         storage_client = storage.Client(project=gcp_project)
+#         bucket = storage_client.bucket("stimuli")
         
-        # List all files in the 'pdfs/' folder
-        blobs = bucket.list_blobs(prefix="pdfs/")
+#         # List all files in the 'pdfs/' folder
+#         blobs = bucket.list_blobs(prefix="pdfs/")
         
-        pis_url = ""
-        cf_url = ""
+#         pis_url = ""
+#         cf_url = ""
         
-        for blob in blobs:
-            # Look for a PDF with 'PIS' in the name
-            if "PIS" in blob.name.upper() and blob.name.lower().endswith("_latest.pdf"):
-                # Expiration set to 1 hour (3600 seconds)
-                pis_url = generate_presigned_url("stimuli", blob.name, expiration=URL_EXPIRATION)
-            if "Consent-Form" in blob.name and blob.name.lower().endswith("_latest.pdf"):
-                cf_url = generate_presigned_url("stimuli", blob.name, expiration=URL_EXPIRATION)
-        return {
-            "pis_url": pis_url, 
-            "cf_url": cf_url,
-        }
-    except Exception as e:
-        print(f"Error fetching PIS PDF url: {e}")
-        return ""
+#         for blob in blobs:
+#             # Look for a PDF with 'PIS' in the name
+#             if "PIS" in blob.name.upper() and blob.name.lower().endswith("_latest.pdf"):
+#                 # Expiration set to 1 hour (3600 seconds)
+#                 pis_url = generate_presigned_url("stimuli", blob.name, expiration=URL_EXPIRATION)
+#             if "Consent-Form" in blob.name and blob.name.lower().endswith("_latest.pdf"):
+#                 cf_url = generate_presigned_url("stimuli", blob.name, expiration=URL_EXPIRATION)
+#         return {
+#             "pis_url": pis_url, 
+#             "cf_url": cf_url,
+#         }
+#     except Exception as e:
+#         print(f"Error fetching PIS PDF url: {e}")
+#         return ""
 
 def _batch_stimuli(step_1_trials: int, step_2_trials: int, step_3_trials: int, seed_value: str | None, session_id: str) -> dict[str, Any]:
     
@@ -286,7 +286,7 @@ def _batch_stimuli(step_1_trials: int, step_2_trials: int, step_3_trials: int, s
     step_1_pool = []
     step_2_pool = []
     step_3_pool = []
-    
+    print(f"Partitioning rows into step pools based on processing_step and caption counts.")
     for r in rows:
         p_step = r.processing_step.lower()
         caps = r.num_of_captions
@@ -304,6 +304,7 @@ def _batch_stimuli(step_1_trials: int, step_2_trials: int, step_3_trials: int, s
             step_3_pool.append(r)
     
     # print(f"Pools after partitioning: Step 1: {len(step_1_pool)}, Step 2: {len(step_2_pool)}, Step 3: {len(step_3_pool)}")
+    print(f"Final pools: Step 1: {len(step_1_pool)}, Step 2: {len(step_2_pool)}, Step 3: {len(step_3_pool)}")
     batches = {"step_1": [], "step_2": [], "step_3": []}
     
     # 2. Select Step 1 
@@ -329,7 +330,7 @@ def _batch_stimuli(step_1_trials: int, step_2_trials: int, step_3_trials: int, s
     elif len(available_for_step_2) < step_2_trials:
         print(f"Warning: Only {len(available_for_step_2)} eligible rows for Step 2 after filtering, but {step_2_trials} trials requested.")
         
-    # print(f"Used RIR IDs after Step 2: {len(rows)} - {len(used_rir_ids)}")
+    print(f"Used RIR IDs after Step 2: {len(rows)} - {len(used_rir_ids)}")
     # 4. Select Step 3 (Excluding anything used in Step 1 or 2)
     available_for_step_3 = [r for r in step_3_pool if r.rir_id not in used_rir_ids]
     if len(available_for_step_3) >= step_3_trials:
@@ -338,7 +339,8 @@ def _batch_stimuli(step_1_trials: int, step_2_trials: int, step_3_trials: int, s
             batches["step_3"].append(_build_trial_payload("step_3", row, i, rng))
     elif len(available_for_step_3) < step_3_trials:
         print(f"Warning: Only {len(available_for_step_3)} eligible rows for Step 3 after filtering, but {step_3_trials} trials requested.")
-        
+    
+    print(f"Final batch sizes: Step 1: {len(batches['step_1'])}, Step 2: {len(batches['step_2'])}, Step 3: {len(batches['step_3'])}")
     training_urls = {
         "speech_file_url": generate_presigned_url("stimuli", "training_stimuli/tunnel_entrance_f_1way_mono_processed_sing.mp3", URL_EXPIRATION),
         "music_file_url": generate_presigned_url("stimuli", "training_stimuli/tunnel_entrance_f_1way_mono_processed_drum.mp3", URL_EXPIRATION),
@@ -356,8 +358,9 @@ def _batch_stimuli(step_1_trials: int, step_2_trials: int, step_3_trials: int, s
         "requested_trials": {"step_1": step_1_trials, "step_2": step_2_trials, "step_3": step_3_trials},
         "training": training_payload,
         "stimuli": batches,
-        "pis_url": _get_pdf_urls()["pis_url"],
-        "cf_url": _get_pdf_urls()["cf_url"],
+        "training_urls": training_urls,
+        # "pis_url": _get_pdf_urls()["pis_url"],
+        # "cf_url": _get_pdf_urls()["cf_url"],
     }
 
 def append_row_to_sheet(sheet_name: str, record: dict[str, Any]) -> None:
@@ -459,7 +462,7 @@ def health_check() -> Any:
 def get_stimuli() -> Any:
     session_id = request.args.get("session_id") or uuid4().hex
     seed_value = request.args.get("seed") or 42
-
+    print(f"Received request for stimuli with session_id: {session_id} and seed: {seed_value}")
     try:
         payload = _batch_stimuli(
             step_1_trials=STEP_1_TRIALS,
@@ -651,4 +654,7 @@ def catch_all(path):
 
 if __name__ == "__main__":
     load_dotenv()
+    print(f"Starting Crowd sourcing App with the following configuration:")
+    print(f"STEP_1_TRIALS: {STEP_1_TRIALS}, STEP_2_TRIALS: {STEP_2_TRIALS}, STEP_3_TRIALS: {STEP_3_TRIALS}")
+    print(f"URL_EXPIRATION: {URL_EXPIRATION} seconds")
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")), debug=True)
