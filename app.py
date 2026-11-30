@@ -581,4 +581,7 @@ def catch_all(path: str):
 
 if __name__ == "__main__":
     load_dotenv()
+    print(f"Starting A/B Comparison Testing Container")
+    print(f"SHOW_AUDIO_FILES={SHOW_AUDIO_FILES} and URL_EXPIRATION={URL_EXPIRATION} seconds")
+    print(f"Serving static files from: {STATIC_DIR}")
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5000")), debug=True)
