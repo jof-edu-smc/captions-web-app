@@ -3,7 +3,6 @@ from __future__ import annotations
 import os
 import sys
 import random
-import time
 import pprint
 import pandas as pd # type: ignore
 from collections.abc import Iterable
@@ -11,7 +10,7 @@ from dataclasses import dataclass
 from typing import Any, cast
 
 try:
-    from google.cloud import storage
+    from google.cloud import storage # type: ignore
 except ImportError:  # pragma: no cover - optional in local editor environments
     storage = None
 from datetime import datetime, timezone, timedelta
