@@ -335,11 +335,11 @@ function IntroScreen({ completionUrl, onContinue }) {
   return (
     <ScreenShell
       eyebrow="Welcome"
-      title="Acoustic Caption Survey"
+      title="Captioning Acoustic Spaces: Rate the best description for the acoustics of a space"
       description="This survey asks you to read a description and view an image of a location. Then, you will read two captions that describe how the acoustics of that location sound. You will then select which caption best describes the acoustics of the space. You can also choose neither or both."
       footer={
         <button className="primary-button" type="button" onClick={onContinue}>
-          Proceed
+          Consent & Proceed
         </button>
       }
     >
@@ -347,8 +347,8 @@ function IntroScreen({ completionUrl, onContinue }) {
         <span className="caption-label">Create Caption</span> */}
       <div className="intro-grid">
         <label className="text-area-shell">
-          <span><b>Click Proceed to start the survey.</b></span>
-          <span>Additionally, please <b>turn off any VPN</b> temporarily should you proceed with the survey.</span>
+          {/* <span><b>Click Proceed to start the survey.</b></span> */}
+          <span>Please <b>turn off any VPN</b> temporarily should you proceed with the survey.</span>
         </label>
         {completionUrl ? <p className="context-note">Prolific completion link detected and will be used at the end of the study.</p> : null}
       </div>
