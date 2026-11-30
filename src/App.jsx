@@ -234,10 +234,15 @@ function IntroScreen({ completionUrl, pisUrl, cfUrl, onContinue }) {
   return (
     <ScreenShell
       eyebrow="Welcome"
-      title="Acoustic Caption Survey"
-      description="Please download & read the Participant Information Sheet and Consent Sheet informing what you consent to by taking part in the study."
+      title="Captioning Acoustics of Spaces: A Crowdsourcing Study"
+      description="This listening study will ask you to listen to three audio files then write a creative caption describing how the acoustics of the space sound. If you'd like to proceed, click the button below."
       footer={
-        <button className="primary-button" type="button" onClick={onContinue} disabled={!pisUrl}>
+        <button 
+            className="primary-button" 
+            type="button" 
+            onClick={onContinue} 
+            // disabled={!pisUrl}
+          >
           Consent & Proceed
         </button>
       }
@@ -246,10 +251,10 @@ function IntroScreen({ completionUrl, pisUrl, cfUrl, onContinue }) {
         <span className="caption-label">Create Caption</span> */}
       <div className="intro-grid">
         <label className="text-area-shell">
-          <span><b>By clicking "Consent & Proceed" you agree and understand the points in the Consent Form and Participant Information Sheet.</b></span>
-          <span>Additionally, please <b>turn off any VPN</b> temporarily should you proceed with the survey.</span>
+          {/* <span><b>By clicking "Consent & Proceed" you agree and understand the points in the Consent Form and Participant Information Sheet.</b></span> */}
+          <span>Please <b>turn off any VPN</b> temporarily should you proceed with the survey.</span>
         </label>
-        {pisUrl ? (
+        {/* {pisUrl ? (
           <a className="secondary-link" href={pisUrl} target="_blank" rel="noreferrer">
             Open Participant Information Sheet (PDF)
           </a>
@@ -263,7 +268,7 @@ function IntroScreen({ completionUrl, pisUrl, cfUrl, onContinue }) {
         ) : (
           <span className="context-note">Loading Consent Sheet to Download...</span>
         )}
-        {completionUrl ? <p className="context-note">Prolific completion link detected and will be used at the end of the study.</p> : null}
+        {completionUrl ? <p className="context-note">Prolific completion link detected and will be used at the end of the study.</p> : null} */}
       </div>
     </ScreenShell>
   );
@@ -715,7 +720,7 @@ export default function App() {
           prolific_id: prolificContext.prolific_id 
         });
 
-        setPhase('demographics');
+        setPhase('intro');
       } catch (error) {
         const errorMsg = error instanceof Error ? error.message : 'Failed to load stimuli.';
         setStatusMessage(errorMsg);
