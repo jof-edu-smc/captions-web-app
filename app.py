@@ -126,18 +126,24 @@ def _load_stimuli(session_id: str) -> list[StimulusRow]:
                 }
 
             synthetic_caption = {"type": "synthetic", "text": ""}
-            if hasattr(caption_record, "synthetic_gemini_caption") and hasattr(caption_record, "synthetic_openai_caption"):
-                synthetic_caption_options = [
-                    {
-                        "type": "synthetic_gemini",
-                        "text": str(getattr(caption_record, "synthetic_gemini_caption", "") or "").strip()
-                    },
-                    {
-                        "type": "synthetic_openai",
-                        "text": str(getattr(caption_record, "synthetic_openai_caption", "") or "").strip()
-                    }
-                ]
-                synthetic_caption = random.choice([cap for cap in synthetic_caption_options if cap["text"]]) if any(cap["text"] for cap in synthetic_caption_options) else {"type": "synthetic", "text": ""}
+            # if hasattr(caption_record, "synthetic_gemini_caption") and hasattr(caption_record, "synthetic_openai_caption"):
+            #     synthetic_caption_options = [
+            #         {
+            #             "type": "synthetic_gemini",
+            #             "text": str(getattr(caption_record, "synthetic_gemini_caption", "") or "").strip()
+            #         },
+            #         {
+            #             "type": "synthetic_openai",
+            #             "text": str(getattr(caption_record, "synthetic_openai_caption", "") or "").strip()
+            #         }
+            #     ]
+            #     synthetic_caption = random.choice([cap for cap in synthetic_caption_options if cap["text"]]) if any(cap["text"] for cap in synthetic_caption_options) else {"type": "synthetic", "text": ""}
+            if hasattr(caption_record, "synthetic_gemini_caption"): 
+                synthetic_caption = {
+                    "type": "synthetic",
+                    "text": str(getattr(caption_record, "synthetic_gemini_caption", "") or "").strip()
+                }
+                
             else:
                 for field_name in ("synthetic_gemini_caption", "synthetic_openai_caption"):
                     value = str(getattr(caption_record, field_name, "") or "").strip()

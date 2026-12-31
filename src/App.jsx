@@ -374,14 +374,14 @@ function DemographicsScreen({ demographics, onChange, onSubmit }) {
     >
       <div className="stack">
         <ChipGroup
-          label="Age Range"
+          label="Age Range (Years)"
           options={AGE_OPTIONS}
           value={demographics.age_range}
           onChange={(value) => onChange({ ...demographics, age_range: value })}
           hint="Choose the range that best matches your current age."
         />
         <ChipGroup
-          label="Experience in Audio"
+          label="Experience in Audio (Years)"
           options={AUDIO_OPTIONS}
           value={demographics.experience_in_audio}
           onChange={(value) => onChange({ ...demographics, experience_in_audio: value })}
