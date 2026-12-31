@@ -382,9 +382,12 @@ function Step1Screen({ trial, phaseIndex, totalTrials, onSubmit, submitting }) {
       title="Write an Original Caption"
       description="In this step you must describe the acoustics of the space that the three different sources are in. Listen to all 3 three sources (located in the same room), then describe the space in your own words. Feel free to be creative and elaborate on specific nuances that you hear. Please write answers in English."
       footer={
-        <button className="primary-button" type="button" onClick={() => onSubmit(text)} disabled={!text.trim() || submitting}>
-          Submit &amp; Next
-        </button>
+        <div className="submit-actions">
+          {submitting && <span className="submit-spinner" role="status" aria-label="Submitting" />}
+          <button className="primary-button" type="button" onClick={() => onSubmit(text)} disabled={!text.trim() || submitting}>
+            Submit &amp; Next
+          </button>
+        </div>
       }
     >
       <AudioBlock trial={trial} />
@@ -421,9 +424,12 @@ function Step2Screen({ trial, phaseIndex, totalTrials, onSubmit, submitting }) {
       title="Rephrasing / Editing already made Captions"
       description="Edit the provided caption if you want to improve it, or leave it unchanged and submit to accept it."
       footer={
-        <button className="primary-button" type="button" onClick={() => onSubmit(text)} disabled={!text.trim() || submitting}>
-          Submit &amp; Next
-        </button>
+        <div className="submit-actions">
+          {submitting && <span className="submit-spinner" role="status" aria-label="Submitting" />}
+          <button className="primary-button" type="button" onClick={() => onSubmit(text)} disabled={!text.trim() || submitting}>
+            Submit &amp; Next
+          </button>
+        </div>
       }
     >
       <AudioBlock trial={trial} baseline={baseline} showBaseline />
@@ -456,9 +462,12 @@ function Step3Screen({ trial, phaseIndex, totalTrials, onSubmit, submitting }) {
       title="Grammar and Accuracy Ratings"
       description="Rate the caption on grammar correctness and how accurately it describes the acoustics."
       footer={
-        <button className="primary-button" type="button" onClick={() => onSubmit(grammarRating, accuracyRating)} disabled={!canSubmit}>
-          Submit & Next
-        </button>
+        <div className="submit-actions">
+          {submitting && <span className="submit-spinner" role="status" aria-label="Submitting" />}
+          <button className="primary-button" type="button" onClick={() => onSubmit(grammarRating, accuracyRating)} disabled={!canSubmit}>
+            Submit & Next
+          </button>
+        </div>
       }
     >
       <AudioBlock trial={trial} baseline={trial.baseline_caption} showBaseline />

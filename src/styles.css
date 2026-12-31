@@ -265,6 +265,22 @@ h1 {
   justify-content: flex-end;
 }
 
+.submit-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.submit-spinner {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 3px solid rgba(12, 107, 104, 0.2);
+  border-bottom-color: var(--accent);
+  border-radius: 50%;
+  animation: rotation 1s linear infinite;
+}
+
 .primary-button,
 .primary-button-link {
   display: inline-flex;
@@ -325,6 +341,15 @@ h1 {
 
   .card-footer {
     justify-content: stretch;
+  }
+
+  .submit-actions {
+    width: 100%;
+  }
+
+  .submit-actions .primary-button {
+    width: auto;
+    flex: 1;
   }
 
   .primary-button,
